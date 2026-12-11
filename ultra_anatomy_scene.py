@@ -11,6 +11,7 @@ def arg(name, default):
     return argv[argv.index(name) + 1] if name in argv else default
 FRAMES = int(arg("--frames", "180")); SAMPLES = int(arg("--samples", "128"))
 OUT = arg("--out", "/kaggle/working/frames"); PREVIEW = "--preview" in argv
+SCALE = int(arg("--scale", "100")); FSTART = int(arg("--start", "1")); FEND = int(arg("--end", "0"))
 os.makedirs(OUT, exist_ok=True)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -37,9 +38,9 @@ scene.cycles.max_bounces = 12
 scene.cycles.transparent_max_bounces = 12
 scene.cycles.caustics_reflective = scene.cycles.caustics_refractive = True
 scene.render.resolution_x, scene.render.resolution_y = 1080, 1920
-scene.render.resolution_percentage = 25 if PREVIEW else 100
+scene.render.resolution_percentage = 25 if PREVIEW else SCALE
 scene.render.fps = 30
-scene.frame_start, scene.frame_end = 1, FRAMES
+scene.frame_start, scene.frame_end = FSTART, (FEND or FRAMES)
 scene.render.use_motion_blur = True
 scene.render.motion_blur_shutter = 0.35
 scene.view_settings.view_transform = "AgX"
@@ -74,7 +75,7 @@ BONE   = mat("Bone",   (0.82, 0.76, 0.64), 0.42, sss=0.25)
 MUSCLE = mat("Muscle", (0.38, 0.045, 0.05), 0.32, sss=0.7)
 HEART  = mat("Heart",  (0.45, 0.03, 0.045), 0.18, sss=0.9)
 LUNG   = mat("Lung",   (0.42, 0.13, 0.16), 0.28, sss=0.8)
-ARTERY = mat("Artery", (0.55, 0.02, 0.03), 0.22, sss=0.5, emission=(0.5, 0.02, 0.02), e_strength=0.35)
+ARTERY = mat("Artery", (0.55, 0.02, 0.03), 0.22, sss=0.5, emission=(0.5, 0.02, 0.02), e_strength=0.12)
 VEIN   = mat("Vein",   (0.05, 0.10, 0.38), 0.22, sss=0.5, emission=(0.03, 0.08, 0.45), e_strength=0.35)
 GLASS  = mat("XrayGlass", (0.35, 0.75, 0.9), 0.05, alpha=0.10)
 FLOOR  = mat("Floor",  (0.015, 0.018, 0.025), 0.18, metallic=0.35)
