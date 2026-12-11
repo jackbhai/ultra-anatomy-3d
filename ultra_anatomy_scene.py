@@ -116,10 +116,10 @@ for i in range(9):
         pts = [(side * 0.14, 0.40, z + 0.06), (side * w, 0.34, z),
                (side * (w + 0.06), -0.05, z - 0.10), (side * w * 0.62, -0.52, z - 0.20),
                (side * 0.13, -0.60, z - 0.26)]
-        tube(f"Rib{i}_{side}", pts, 0.035, BONE)
+        tube(f"Rib{i}_{side}", pts, 0.05, BONE)
 # Sternum
 bpy.ops.mesh.primitive_cube_add(size=1, location=(0, -0.60, 1.72))
-st = bpy.context.object; st.scale = (0.11, 0.05, 0.72); st.data.materials.append(BONE)
+st = bpy.context.object; st.scale = (0.055, 0.035, 0.62); st.data.materials.append(BONE)
 bev = st.modifiers.new("bev", "BEVEL"); bev.width = 0.04; bev.segments = 4
 
 # Lungs (breathing scale animation)
@@ -133,7 +133,7 @@ for side in (-1, 1):
                              (side * 0.50, 0.0, 1.95)], 0.045, VEIN)
 
 # Heart: lathe-like profile via scaled sphere + apex cone, beating
-heart = ellipsoid("Heart", (-0.10, -0.28, 1.62), (0.34, 0.32, 0.42), HEART, rot=(0.25, 0, 0.28))
+heart = ellipsoid("Heart", (-0.10, -0.42, 1.62), (0.34, 0.32, 0.42), HEART, rot=(0.25, 0, 0.28))
 bpy.ops.mesh.primitive_cone_add(vertices=48, radius1=0.26, radius2=0.02, depth=0.55,
                                 location=(-0.24, -0.34, 1.28), rotation=(0.35, 0, 0.45))
 apex = bpy.context.object; apex.name = "HeartApex"; apex.data.materials.append(HEART); smooth(apex)
@@ -202,7 +202,7 @@ con.track_axis = "TRACK_NEGATIVE_Z"; con.up_axis = "UP_Y"
 for f in range(1, FRAMES + 1, 10):
     t = (f - 1) / max(FRAMES - 1, 1)
     ang = math.radians(-32 + 64 * t)                 # -32deg -> +32deg orbit
-    dist = 5.6 - 1.7 * (t * t * (3 - 2 * t))         # smooth push-in
+    dist = 7.4 - 1.9 * (t * t * (3 - 2 * t))         # smooth push-in
     cam.location = (dist * math.sin(ang), -dist * math.cos(ang), 2.05 - 0.35 * t)
     cam.keyframe_insert("location", frame=f)
 
