@@ -28,7 +28,7 @@ try:
             if any(d.use for d in prefs.devices): break
         except Exception: pass
 except Exception: pass
-scene.cycles.samples = 16 if PREVIEW else SAMPLES
+scene.cycles.samples = 8 if PREVIEW else SAMPLES
 scene.cycles.use_denoising = True
 scene.cycles.denoiser = "OPENIMAGEDENOISE"
 scene.cycles.use_adaptive_sampling = True
@@ -37,7 +37,7 @@ scene.cycles.max_bounces = 12
 scene.cycles.transparent_max_bounces = 12
 scene.cycles.caustics_reflective = scene.cycles.caustics_refractive = True
 scene.render.resolution_x, scene.render.resolution_y = 1080, 1920
-scene.render.resolution_percentage = 50 if PREVIEW else 100
+scene.render.resolution_percentage = 25 if PREVIEW else 100
 scene.render.fps = 30
 scene.frame_start, scene.frame_end = 1, FRAMES
 scene.render.use_motion_blur = True
@@ -230,7 +230,7 @@ except Exception as e:
     print("compositor skipped:", e)
 
 if PREVIEW:
-    for f in (1, FRAMES // 2, FRAMES):
+    for f in (FRAMES // 2,):
         scene.frame_set(f)
         scene.render.filepath = os.path.join(OUT, f"preview_{f:04d}.png")
         bpy.ops.render.render(write_still=True)
