@@ -11,7 +11,7 @@ def arg(name, default):
     return argv[argv.index(name) + 1] if name in argv else default
 FRAMES = int(arg("--frames", "180")); SAMPLES = int(arg("--samples", "128"))
 OUT = arg("--out", "/kaggle/working/frames"); PREVIEW = "--preview" in argv
-SCALE = int(arg("--scale", "100")); FSTART = int(arg("--start", "1")); FEND = int(arg("--end", "0"))
+SCALE = int(arg("--scale", "100")); FAST = "--fast" in argv; FSTART = int(arg("--start", "1")); FEND = int(arg("--end", "0"))
 os.makedirs(OUT, exist_ok=True)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -34,14 +34,14 @@ scene.cycles.use_denoising = True
 scene.cycles.denoiser = "OPENIMAGEDENOISE"
 scene.cycles.use_adaptive_sampling = True
 scene.cycles.adaptive_threshold = 0.01
-scene.cycles.max_bounces = 12
-scene.cycles.transparent_max_bounces = 12
+scene.cycles.max_bounces = 4 if FAST else 12
+scene.cycles.transparent_max_bounces = 4 if FAST else 12
 scene.cycles.caustics_reflective = scene.cycles.caustics_refractive = True
 scene.render.resolution_x, scene.render.resolution_y = 1080, 1920
 scene.render.resolution_percentage = 25 if PREVIEW else SCALE
 scene.render.fps = 30
 scene.frame_start, scene.frame_end = FSTART, (FEND or FRAMES)
-scene.render.use_motion_blur = True
+scene.render.use_motion_blur = not FAST
 scene.render.motion_blur_shutter = 0.35
 scene.view_settings.view_transform = "AgX"
 scene.view_settings.look = "AgX - Punchy"
@@ -172,7 +172,7 @@ hm = bpy.data.materials.new("Haze"); hm.use_nodes = True
 nt = hm.node_tree; nt.nodes.clear()
 out = nt.nodes.new("ShaderNodeOutputMaterial")
 vol = nt.nodes.new("ShaderNodeVolumePrincipled")
-vol.inputs["Density"].default_value = 0.012
+vol.inputs["Density"].default_value = 0.0 if FAST else 0.012
 vol.inputs["Color"].default_value = (0.55, 0.75, 0.95, 1)
 vol.inputs["Anisotropy"].default_value = 0.6
 nt.links.new(vol.outputs[0], out.inputs["Volume"])
